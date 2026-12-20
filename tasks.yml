@@ -1,0 +1,30 @@
+name: Find tasks
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run finder
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python finder.py
+      - name: Save seen list
+        run: |
+          git config user.name "task-bot"
+          git config user.email "task-bot@users.noreply.github.com"
+          git add seen.json
+          git commit -m "update seen" || exit 0
+          git push
